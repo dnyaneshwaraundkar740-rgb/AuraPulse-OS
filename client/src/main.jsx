@@ -2,26 +2,35 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import Welcome from "./views/WelcomePage.jsx";
+import Welcome from "./views/WelcomePage1.jsx";
 import Auth from "./views/Auth.jsx";
 
 function Root() {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem("user") || localStorage.getItem("aurapulse_user");
-      const token = localStorage.getItem("token") || localStorage.getItem("aurapulse_token");
-      return token && saved ? JSON.parse(saved) : null;
+      const saved =
+        localStorage.getItem("user") || localStorage.getItem("aurapulse_user");
+      return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
 
-  const [screen, setScreen] = useState("welcome");
+  const [screen, setScreen] = useState("welcome"); // "welcome" | "auth"
 
   const handleLogin = (loggedInUser, token) => {
-    if (token) localStorage.setItem("token", token);
-    if (loggedInUser) localStorage.setItem("user", JSON.stringify(loggedInUser));
-    setUser(loggedInUser);
+    const safeUser =
+      loggedInUser && typeof loggedInUser === "object"
+        ? loggedInUser
+        : { name: "User" };
+
+    if (token) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("aurapulse_token", token);
+    }
+    localStorage.setItem("user", JSON.stringify(safeUser));
+    localStorage.setItem("aurapulse_user", JSON.stringify(safeUser));
+    setUser(safeUser);
   };
 
   const handleLogout = () => {
