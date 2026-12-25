@@ -1,6 +1,13 @@
 // Thin fetch wrapper for the REST API. The JWT is kept in localStorage ("ap_token").
+const isLocal =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1");
+
 const API_ORIGIN = (
-  import.meta.env.VITE_API_URL || "https://aurapulse-os.onrender.com"
+  isLocal
+    ? ""
+    : import.meta.env.VITE_API_URL || "https://aurapulse-os.onrender.com"
 ).replace(/\/+$/, "");
 
 const BASE = API_ORIGIN + "/api";
