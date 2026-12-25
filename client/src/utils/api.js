@@ -1,9 +1,35 @@
 // Thin fetch wrapper for the REST API. The JWT is kept in localStorage ("ap_token").
-const BASE = (import.meta.env.VITE_API_URL || "") + "/api";
+const API_ORIGIN = (
+  import.meta.env.VITE_API_URL || "https://aurapulse-os.onrender.com"
+).replace(/\/+$/, "");
+
+const BASE = API_ORIGIN + "/api";
 
 export const token = {
-  get: () => { try { return localStorage.getItem("ap_token"); } catch (e) { return null; } },
-  set: (t) => { try { t ? localStorage.setItem("ap_token", t) : localStorage.removeItem("ap_token"); } catch (e) {} },
+  get: () => {
+    try {
+      return (
+        localStorage.getItem("ap_token") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("aurapulse_token")
+      );
+    } catch (e) {
+      return null;
+    }
+  },
+  set: (t) => {
+    try {
+      if (t) {
+        localStorage.setItem("ap_token", t);
+        localStorage.setItem("token", t);
+        localStorage.setItem("aurapulse_token", t);
+      } else {
+        localStorage.removeItem("ap_token");
+        localStorage.removeItem("token");
+        localStorage.removeItem("aurapulse_token");
+      }
+    } catch (e) {}
+  },
 };
 
 async function req(method, path, body) {
@@ -11,7 +37,10 @@ async function req(method, path, body) {
   try {
     res = await fetch(BASE + path, {
       method,
-      headers: { "Content-Type": "application/json", ...(token.get() ? { Authorization: "Bearer " + token.get() } : {}) },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token.get() ? { Authorization: "Bearer " + token.get() } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (e) {
