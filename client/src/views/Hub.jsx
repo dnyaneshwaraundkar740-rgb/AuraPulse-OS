@@ -3,7 +3,7 @@ import { GOAL, ZONES } from "../utils/constants";
 import { fmt } from "../utils/helpers";
 import { Ic, Btn, Num, Gauge, Liquid } from "../components/ui";
 
-/* Smart Sync: Smartwatch (Web Bluetooth heart-rate) */
+/* Smart Sync: Smartwatch (Web Bluetooth heart-rate & optional RSC steps) */
 function SmartCard({ hw, th, setTh, connect, disconnect, onManual }) {
   const [m, setM] = useState(""), [av, setAv] = useState(null);
   const z = hw.bpm ? ZONES(hw.bpm) : ["--", "text-slate-400"];
@@ -65,19 +65,168 @@ function SmartCard({ hw, th, setTh, connect, disconnect, onManual }) {
   );
 }
 
-export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log, test, hw, th, setTh, connect, disconnect, onManual }) {
+export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log, test, hw, th, setTh, connect, disconnect, onManual, onManualSteps }) {
+  const [stepInput, setStepInput] = useState("");
+
+  // Set exact step count (accepts 0 and any positive number)
+  const handleSetSteps = () => {
+    const raw = stepInput.trim();
+    if (raw === "") return;
+    const n = Math.max(0, Math.round(Number(raw)));
+    if (Number.isNaN(n)) return;
+
+    if (onManualSteps) {
+      onManualSteps(n);
+    } else {
+      setTel((t) => ({
+        ...t,
+        steps: n,
+        kcal: Math.round(n * 0.04),
+      }));
+      log?.("sys", "Manual steps set to " + n.toLocaleString());
+    }
+    setStepInput("");
+  };
+
+  // Add steps to current total
+  const handleAddSteps = () => {
+    const raw = stepInput.trim();
+    if (raw === "") return;
+    const n = Math.round(Number(raw));
+    if (Number.isNaN(n) || n <= 0) return;
+
+    setTel((t) => {
+      const total = Math.max(0, (Number(t.steps) || 0) + n);
+      return {
+        ...t,
+        steps: total,
+        kcal: Math.round(total * 0.04),
+      };
+    });
+    log?.("sys", "Added +" + n.toLocaleString() + " manual steps");
+    setStepInput("");
+  };
+
+  // One-click reset to 0
+  const handleResetSteps = () => {
+    setTel((t) => ({ ...t, steps: 0, kcal: 0 }));
+    log?.("sys", "Steps reset to 0");
+    setStepInput("");
+  };
+
   return (
     <div className="grid md:grid-cols-2 gap-5 fade">
       <div className="card">
-        <h2 className="font-semibold mb-3">Health Readiness Score</h2>
-        <Gauge value={score} />
-        <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
-          {[["Steps", <Num v={tel.steps} />], ["Burned", tel.kcal + " kcal"], [hw.bpm ? "Live HR" : "Resting HR", hw.bpm ? hw.bpm + " bpm" : tel.hr + " bpm"]].map(([a, b]) => (
-            <div key={a} className="bg-slate-800/70 rounded-lg py-2"><div className="text-slate-400">{a}</div><div className="font-semibold text-white">{b}</div></div>
-          ))}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h2 className="font-semibold">Health Readiness Score</h2>
+          <span
+            className="text-[11px] font-semibold px-2 py-0.5 rounded-full border"
+            style={{
+              color: hw.conn ? "var(--accent-1)" : "var(--text-muted)",
+              borderColor: hw.conn ? "var(--accent-1)" : "var(--border-card)",
+              backgroundColor: hw.conn ? "rgba(16, 185, 129, 0.1)" : "var(--bg-subtle)",
+            }}
+          >
+            {hw.conn ? `● ${hw.dev || "Watch connected"}` : "Watch disconnected"}
+          </span>
         </div>
-        <Btn c="mt-3 w-full border border-emerald-500/50 text-emerald-300 bg-transparent" onClick={() => { setTel((t) => ({ ...t, steps: t.steps + 1000, kcal: t.kcal + 40 })); log("sys", "Activity: +1,000 steps (+40 kcal)"); }}>+1,000 steps</Btn>
+
+        <Gauge value={score} />
+
+        <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
+          <div className="bg-slate-800/70 rounded-lg py-2">
+            <div className="text-slate-400">Steps</div>
+            <div className="font-semibold text-white"><Num v={tel.steps} /></div>
+          </div>
+          <div className="bg-slate-800/70 rounded-lg py-2">
+            <div className="text-slate-400">Burned</div>
+            <div className="font-semibold text-white">{tel.kcal} kcal</div>
+          </div>
+          <div className="bg-slate-800/70 rounded-lg py-2">
+            <div className="text-slate-400 flex items-center justify-center gap-1">
+              {hw.conn && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+              {hw.bpm ? (hw.conn ? "Live HR" : "Last HR") : "Resting HR"}
+            </div>
+            <div className="font-semibold text-white">{hw.bpm ?? tel.hr} bpm</div>
+            {hw.n > 0 && (
+              <div className="text-[10px] text-emerald-400">
+                min {hw.min} · max {hw.max}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <Btn
+          c="mt-3 w-full border border-emerald-500/50 text-emerald-300 bg-transparent py-2 rounded-xl text-sm font-semibold"
+          onClick={() => {
+            const next = (Number(tel.steps) || 0) + 1000;
+            setTel((t) => ({ ...t, steps: next, kcal: Math.round(next * 0.04) }));
+            log("sys", "Activity: +1,000 steps (+40 kcal)");
+          }}
+        >
+          +1,000 steps
+        </Btn>
+
+        {/* Interactive Manual Steps Row (no clipping, Reset instead of 0) */}
+        <div className="mt-2.5 space-y-2">
+          <input
+            type="number"
+            min="0"
+            value={stepInput}
+            onChange={(e) => setStepInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSetSteps();
+              }
+            }}
+            placeholder="Steps (0 or any)"
+            className="w-full text-sm px-3 py-2 rounded-xl border transition focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            style={{
+              backgroundColor: "var(--bg-input, var(--bg-subtle))",
+              borderColor: "var(--border-input, var(--border-card))",
+              color: "var(--text-primary)",
+            }}
+          />
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={handleAddSteps}
+              className="py-2 rounded-xl text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95"
+              style={{ backgroundColor: "var(--accent-1, #10b981)" }}
+            >
+              + Add
+            </button>
+            <button
+              type="button"
+              onClick={handleSetSteps}
+              className="py-2 rounded-xl text-sm font-semibold border transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95"
+              style={{
+                backgroundColor: "var(--bg-subtle, rgba(148, 163, 184, 0.12))",
+                borderColor: "var(--border-card, rgba(148, 163, 184, 0.3))",
+                color: "var(--text-primary)",
+              }}
+            >
+              Set
+            </button>
+            <button
+              type="button"
+              onClick={handleResetSteps}
+              className="py-2 rounded-xl text-sm font-semibold border transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-95"
+              style={{
+                backgroundColor: "rgba(225, 29, 72, 0.12)",
+                borderColor: "rgba(225, 29, 72, 0.35)",
+                color: "#f43f5e",
+              }}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
       </div>
+
       <div className="card">
         <div className="flex justify-between items-center mb-2">
           <h2 className="font-semibold">Hydration Loop</h2>
