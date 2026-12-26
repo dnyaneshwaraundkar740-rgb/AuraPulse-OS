@@ -19,7 +19,7 @@ function SmartCard({ hw, th, setTh, connect, disconnect, onManual }) {
       </div>
       <div className="flex flex-wrap gap-2 mb-3">
         {chk.map(([n, ok]) => (
-          <span key={n} className={"text-[11px] px-2 py-1 rounded-full border " + (ok ? "border-emerald-500/50 text-emerald-300" : "border-rose-500/50 text-rose-300")}>{ok ? "✓" : "✗"} {n}</span>
+          <span key={n} className={"text-[11px] px-2 py-1 rounded-full border " + (ok ? "border-emerald-500/50 text-emerald-500" : "border-rose-500/50 text-rose-500")}>{ok ? "✓" : "✗"} {n}</span>
         ))}
       </div>
       <div className="grid sm:grid-cols-3 gap-4 items-center">
@@ -29,13 +29,23 @@ function SmartCard({ hw, th, setTh, connect, disconnect, onManual }) {
             <span className="text-6xl font-bold tabular-nums">{hw.bpm || "--"}</span>
           </div>
           <div className="text-sm text-slate-400">bpm · <b className={z[1]}>{z[0]}</b>{hw.bpm ? " · " + (hw.src === "watch" ? "from watch" : "manual") : ""}</div>
-          <div className="mt-2 text-sm text-white">
+          <div className="mt-2 text-sm" style={{ color: "var(--text-primary)" }}>
             {hw.dev ? <span className="inline-flex items-center gap-1"><Ic n="watch" s={14} c="text-rose-400" />{hw.dev}</span> : <span className="text-slate-500">No device selected</span>}
           </div>
         </div>
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           {[["Min", hw.n ? hw.min : "--"], ["Avg", hw.n ? Math.round(hw.sum / hw.n) : "--"], ["Max", hw.n ? hw.max : "--"]].map(([a, b]) => (
-            <div key={a} className="bg-slate-800/70 rounded-lg py-2"><div className="text-slate-400">{a}</div><div className="font-semibold text-white">{b}</div></div>
+            <div
+              key={a}
+              className="rounded-lg py-2 border"
+              style={{
+                backgroundColor: "var(--bg-subtle, rgba(148, 163, 184, 0.12))",
+                borderColor: "var(--border-card, rgba(148, 163, 184, 0.25))",
+              }}
+            >
+              <div className="text-slate-400">{a}</div>
+              <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{b}</div>
+            </div>
           ))}
         </div>
         <div className="space-y-2">
@@ -44,15 +54,45 @@ function SmartCard({ hw, th, setTh, connect, disconnect, onManual }) {
           ) : (
             <>
               <Btn onClick={() => connect(false)} c="bg-emerald-500 hover:bg-emerald-400 text-slate-950 w-full">Connect heart-rate device</Btn>
-              <Btn onClick={() => connect(true)} c="border border-cyan-400/50 text-cyan-300 bg-transparent w-full text-sm">Scan all nearby devices</Btn>
+              <Btn onClick={() => connect(true)} c="border border-cyan-500/50 text-cyan-500 bg-transparent w-full text-sm">Scan all nearby devices</Btn>
             </>
           )}
           <div className="flex gap-2">
-            <input type="number" value={m} onChange={(e) => setM(e.target.value)} placeholder="Manual bpm" className="w-full text-sm" />
-            <Btn c="border border-slate-600 text-slate-200 bg-transparent text-sm" onClick={() => { if (onManual(m)) setM(""); }}>Set</Btn>
+            <input
+              type="number"
+              value={m}
+              onChange={(e) => setM(e.target.value)}
+              placeholder="Manual bpm"
+              className="w-full text-sm px-2.5 py-1.5 rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              style={{
+                backgroundColor: "var(--bg-input, var(--bg-subtle))",
+                borderColor: "var(--border-input, var(--border-card))",
+                color: "var(--text-primary)",
+              }}
+            />
+            <Btn
+              c="border bg-transparent text-sm px-3"
+              style={{
+                borderColor: "var(--border-card, rgba(148, 163, 184, 0.4))",
+                color: "var(--text-primary)",
+              }}
+              onClick={() => { if (onManual(m)) setM(""); }}
+            >
+              Set
+            </Btn>
           </div>
           <label className="flex items-center gap-2 text-xs text-slate-400">Alert above
-            <input type="number" value={th} onChange={(e) => setTh(Math.max(60, Math.min(220, +e.target.value || 120)))} className="w-20 text-sm" />bpm
+            <input
+              type="number"
+              value={th}
+              onChange={(e) => setTh(Math.max(60, Math.min(220, +e.target.value || 120)))}
+              className="w-20 text-sm px-2 py-1 rounded-lg border focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+              style={{
+                backgroundColor: "var(--bg-input, var(--bg-subtle))",
+                borderColor: "var(--border-input, var(--border-card))",
+                color: "var(--text-primary)",
+              }}
+            />bpm
           </label>
         </div>
       </div>
@@ -114,6 +154,11 @@ export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log
     setStepInput("");
   };
 
+  const statBoxStyle = {
+    backgroundColor: "var(--bg-subtle, rgba(148, 163, 184, 0.12))",
+    borderColor: "var(--border-card, rgba(148, 163, 184, 0.25))",
+  };
+
   return (
     <div className="grid md:grid-cols-2 gap-5 fade">
       <div className="card">
@@ -134,24 +179,24 @@ export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log
         <Gauge value={score} />
 
         <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
-          <div className="bg-slate-800/70 rounded-lg py-2">
+          <div className="rounded-lg py-2 border" style={statBoxStyle}>
             <div className="text-slate-400">Steps</div>
-            <div className="font-semibold text-white"><Num v={tel.steps} /></div>
+            <div className="font-semibold" style={{ color: "var(--text-primary)" }}><Num v={tel.steps} /></div>
           </div>
-          <div className="bg-slate-800/70 rounded-lg py-2">
+          <div className="rounded-lg py-2 border" style={statBoxStyle}>
             <div className="text-slate-400">Burned</div>
-            <div className="font-semibold text-white">{tel.kcal} kcal</div>
+            <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{tel.kcal} kcal</div>
           </div>
-          <div className="bg-slate-800/70 rounded-lg py-2">
+          <div className="rounded-lg py-2 border" style={statBoxStyle}>
             <div className="text-slate-400 flex items-center justify-center gap-1">
               {hw.conn && (
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               )}
               {hw.bpm ? (hw.conn ? "Live HR" : "Last HR") : "Resting HR"}
             </div>
-            <div className="font-semibold text-white">{hw.bpm ?? tel.hr} bpm</div>
+            <div className="font-semibold" style={{ color: "var(--text-primary)" }}>{hw.bpm ?? tel.hr} bpm</div>
             {hw.n > 0 && (
-              <div className="text-[10px] text-emerald-400">
+              <div className="text-[10px] text-emerald-500">
                 min {hw.min} · max {hw.max}
               </div>
             )}
@@ -159,7 +204,7 @@ export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log
         </div>
 
         <Btn
-          c="mt-3 w-full border border-emerald-500/50 text-emerald-300 bg-transparent py-2 rounded-xl text-sm font-semibold"
+          c="mt-3 w-full border border-emerald-500/50 text-emerald-500 bg-transparent py-2 rounded-xl text-sm font-semibold"
           onClick={() => {
             const next = (Number(tel.steps) || 0) + 1000;
             setTel((t) => ({ ...t, steps: next, kcal: Math.round(next * 0.04) }));
@@ -230,18 +275,27 @@ export default function Hub({ ml, pct, add, reset, left, tel, setTel, score, log
       <div className="card">
         <div className="flex justify-between items-center mb-2">
           <h2 className="font-semibold">Hydration Loop</h2>
-          <span className="text-xs text-slate-400">Next reminder <b className="text-cyan-300 tabular-nums">{fmt(left)}</b></span>
+          <span className="text-xs text-slate-400">Next reminder <b className="text-cyan-500 tabular-nums">{fmt(left)}</b></span>
         </div>
         <div className="flex items-center gap-4">
           <Liquid pct={pct} />
           <div className="flex-1 space-y-3">
-            <div><span className="text-3xl font-bold text-cyan-300"><Num v={ml} /></span><span className="text-slate-400"> / {GOAL} ml</span></div>
+            <div><span className="text-3xl font-bold text-cyan-500"><Num v={ml} /></span><span className="text-slate-400"> / {GOAL} ml</span></div>
             <div className="flex gap-2 flex-wrap">
               {[150, 250, 500].map((v) => <Btn key={v} c="bg-cyan-400 hover:bg-cyan-300 text-slate-950 px-3" onClick={() => add(v)}>+{v}ml</Btn>)}
             </div>
             <div className="flex gap-2 flex-wrap">
-              <Btn c="border border-cyan-400/50 text-cyan-300 bg-transparent text-sm" onClick={test}><span className="inline-flex gap-1 items-center"><Ic n="bell" s={14} />Test Sound/Notification</span></Btn>
-              <Btn c="border border-slate-600 text-slate-300 bg-transparent text-sm" onClick={reset}>Reset</Btn>
+              <Btn c="border border-cyan-500/50 text-cyan-500 bg-transparent text-sm" onClick={test}><span className="inline-flex gap-1 items-center"><Ic n="bell" s={14} />Test Sound/Notification</span></Btn>
+              <Btn
+                c="border bg-transparent text-sm"
+                style={{
+                  borderColor: "var(--border-card, rgba(148, 163, 184, 0.4))",
+                  color: "var(--text-primary)",
+                }}
+                onClick={reset}
+              >
+                Reset
+              </Btn>
             </div>
             <p className="text-xs text-slate-400">{pct >= 1 ? "Daily goal reached." : Math.ceil((GOAL - ml) / 250) + " x 250 ml to goal."}</p>
           </div>

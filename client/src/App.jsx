@@ -53,8 +53,12 @@ export default function App({ user, logout }) {
         setRefData({ SYM, MEDS, IX });
       })
       .catch((e) => {
-        if (e.status === 401) logout();
-        else setLoadErr(e.message);
+        console.error("Initial load failed:", e);
+        setLoadErr(
+          e.status === 401
+            ? "Session expired or token mismatch (401). Check your API token key in src/utils/api.js."
+            : e.message || "Failed to load profile data."
+        );
       });
     // eslint-disable-next-line
   }, [user]);
@@ -291,10 +295,24 @@ export default function App({ user, logout }) {
   // Delete account and log out
   const handleDeleteAccount = async () => {
     try {
-      await fetch("/api/auth/me", {
+      const isLocal =
+        typeof window !== "undefined" &&
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1");
+      const base = (
+        isLocal
+          ? ""
+          : import.meta.env.VITE_API_URL || "https://aurapulse-os.onrender.com"
+      ).replace(/\/+$/, "");
+      const t =
+        localStorage.getItem("ap_token") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("aurapulse_token") ||
+        "";
+      await fetch(`${base}/api/auth/me`, {
         method: "DELETE",
         headers: {
-          Authorization: "Bearer " + (localStorage.getItem("token") || localStorage.getItem("aurapulse_token") || ""),
+          Authorization: "Bearer " + t,
         },
       });
       logout();
@@ -412,7 +430,10 @@ export default function App({ user, logout }) {
             <Ic n="heart" s={22} />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white leading-tight">
+            <h1
+              className="text-xl font-bold leading-tight"
+              style={{ color: "var(--text-primary)" }}
+            >
               AuraPulse <span className="shine">OS</span>
             </h1>
             <p className="text-xs text-slate-400">
@@ -453,12 +474,22 @@ export default function App({ user, logout }) {
           </button>
         </div>
       </header>
-      <nav className="flex gap-1 overflow-x-auto bg-slate-900 p-1 rounded-xl">
+      <nav
+        className="flex gap-1 overflow-x-auto p-1 rounded-xl border"
+        style={{
+          backgroundColor: "var(--bg-card)",
+          borderColor: "var(--border-card)",
+        }}
+      >
         {TABS.map(([k, l, i]) => (
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={"tabbtn flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition " + (tab === k ? "bg-emerald-500 text-slate-950 glowg" : "text-slate-300 hover:bg-slate-800")}
+            className={
+              "tabbtn flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition " +
+              (tab === k ? "bg-emerald-500 text-slate-950 glowg" : "hover:bg-slate-800/20")
+            }
+            style={tab === k ? undefined : { color: "var(--text-primary)" }}
           >
             <Ic n={i} s={16} />
             {l}
