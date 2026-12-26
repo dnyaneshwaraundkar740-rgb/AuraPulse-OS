@@ -1,5 +1,5 @@
 /* ============================================
-   1. LIGHT THEME: CLEAN TEAL & CHARCOAL (Interactive)
+1. LIGHT THEME: CLEAN TEAL & CHARCOAL (Interactive)
    ============================================ */
 :root,
 [data-theme="light"] {
@@ -41,7 +41,7 @@
 }
 
 /* ============================================
-   2. DARK THEME (Toggleable)
+2. DARK THEME (Toggleable)
    ============================================ */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -79,7 +79,7 @@
 }
 
 /* ============================================
-   3. BASE CANVAS & INTERACTIVE CARDS
+3. BASE CANVAS & INTERACTIVE CARDS
    ============================================ */
 html, body {
   min-height: 100%;
@@ -115,7 +115,7 @@ html, body {
 }
 
 /* ============================================
-   4. LIGHT MODE: CLEAN, HOOKABLE OVERRIDES
+4. LIGHT MODE: CLEAN, HOOKABLE OVERRIDES
    ============================================ */
 html:not([data-theme="dark"]) [class*="bg-slate-800"],
 html:not([data-theme="dark"]) [class*="bg-slate-900"],
@@ -285,7 +285,7 @@ html:not([data-theme="dark"]) [class*="border-slate-800"] {
 }
 
 /* ============================================
-   5. INPUTS, BUTTONS & SCROLLBAR
+5. INPUTS, BUTTONS & SCROLLBAR
    ============================================ */
 button {
   position: relative;
@@ -323,7 +323,7 @@ input:focus, select:focus, textarea:focus {
 ::-webkit-scrollbar-thumb:hover { background: rgba(15, 118, 110, 0.65); }
 
 /* ============================================
-   6. ANIMATIONS & MICRO-INTERACTIONS
+6. ANIMATIONS & MICRO-INTERACTIONS
    ============================================ */
 .lift { transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1), border-color 0.18s ease, box-shadow 0.2s ease; }
 .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
@@ -410,3 +410,65 @@ input:focus, select:focus, textarea:focus {
 
 .beat { animation: bt 0.9s ease-in-out infinite; }
 @keyframes bt { 50% { transform: scale(1.12); } }
+
+/* ============================================
+7. LIGHT MODE GLOBAL OVERRIDES
+   (Applies only when Light theme is active)
+   ============================================ */
+html:not([data-theme="dark"]) input,
+html:not([data-theme="dark"]) select,
+html:not([data-theme="dark"]) textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html:not([data-theme="dark"]) input::placeholder,
+html:not([data-theme="dark"]) textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Fix dark Tailwind panels, dropdowns & cards in Light mode */
+html:not([data-theme="dark"]) .bg-slate-950,
+html:not([data-theme="dark"]) .bg-slate-900,
+html:not([data-theme="dark"]) .bg-slate-900\/95,
+html:not([data-theme="dark"]) .bg-slate-900\/90,
+html:not([data-theme="dark"]) .bg-slate-900\/80 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+html:not([data-theme="dark"]) .bg-slate-800,
+html:not([data-theme="dark"]) .bg-slate-800\/70,
+html:not([data-theme="dark"]) .bg-slate-800\/60,
+html:not([data-theme="dark"]) .bg-slate-800\/50,
+html:not([data-theme="dark"]) .bg-slate-800\/40 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Fix white/light text inside cards & dropdowns in Light mode */
+html:not([data-theme="dark"]) .text-white {
+  color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) .text-slate-100,
+html:not([data-theme="dark"]) .text-slate-200,
+html:not([data-theme="dark"]) .text-slate-300 {
+  color: #1e293b !important;
+}
+
+html:not([data-theme="dark"]) .text-slate-400,
+html:not([data-theme="dark"]) .text-slate-500 {
+  color: #475569 !important;
+}
+
+/* Keep white text on colored primary buttons (SOS, +Add, Done, etc.) */
+html:not([data-theme="dark"]) .bg-rose-500,
+html:not([data-theme="dark"]) .bg-emerald-600,
+html:not([data-theme="dark"]) .bg-indigo-600,
+html:not([data-theme="dark"]) .bg-blue-600 {
+  color: #ffffff !important;
+}

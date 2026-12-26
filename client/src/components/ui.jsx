@@ -56,11 +56,11 @@ export function Gauge({ value }) {
     <div className="breathe relative w-44 h-44 mx-auto">
       <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
         <circle cx="60" cy="60" r="59" fill="none" stroke="#10b981" strokeOpacity=".4" strokeWidth="1" strokeDasharray="2 7" className="spin" />
-        <circle cx="60" cy="60" r="54" fill="none" stroke="#1e293b" strokeWidth="10" />
+        <circle cx="60" cy="60" r="54" fill="none" style={{ stroke: "var(--border-card, #1e293b)" }} strokeWidth="10" />
         <circle cx="60" cy="60" r="54" fill="none" stroke="#10b981" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - v / 100)} style={{ filter: "drop-shadow(0 0 6px #10b981aa)" }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-bold text-white">{v}%</span>
+        <span className="text-4xl font-bold" style={{ color: "var(--text-primary)" }}>{v}%</span>
         <span className="text-[11px] uppercase tracking-wider text-slate-400">Readiness</span>
       </div>
     </div>
@@ -85,7 +85,9 @@ export function Liquid({ pct }) {
         </g>
         <rect x="8" y="8" width="84" height="154" rx="22" fill="none" stroke="#94a3b8" strokeWidth="3" />
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center font-bold text-white drop-shadow">{Math.round(pct * 100)}%</div>
+      <div className="absolute inset-0 flex items-center justify-center font-bold" style={{ color: "var(--text-primary)" }}>
+        {Math.round(pct * 100)}%
+      </div>
     </div>
   );
 }
@@ -96,7 +98,7 @@ export function Donut({ m, kcal }) {
   return (
     <div className="relative w-40 h-40 shrink-0">
       <svg viewBox="0 0 42 42" className="w-full h-full -rotate-90">
-        <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#1e293b" strokeWidth="6" />
+        <circle cx="21" cy="21" r="15.9155" fill="none" style={{ stroke: "var(--border-card, #1e293b)" }} strokeWidth="6" />
         {m.map((p, i) => {
           const e = <circle key={i} cx="21" cy="21" r="15.9155" fill="none" stroke={MC[i]} strokeWidth="6" strokeDasharray={p - 1 + " " + (101 - p)} strokeDashoffset={-off} style={{ transition: "all .6s" }} />;
           off += p;
@@ -104,7 +106,7 @@ export function Donut({ m, kcal }) {
         })}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <b className="text-xl">{kcal}</b>
+        <b className="text-xl" style={{ color: "var(--text-primary)" }}>{kcal}</b>
         <span className="text-[10px] text-slate-400">kcal / day</span>
       </div>
     </div>
