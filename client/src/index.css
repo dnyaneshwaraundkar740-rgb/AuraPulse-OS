@@ -472,3 +472,28 @@ html:not([data-theme="dark"]) .bg-indigo-600,
 html:not([data-theme="dark"]) .bg-blue-600 {
   color: #ffffff !important;
 }
+
+/* ============================================
+   8. DARK MODE HARD LOCK
+   (Ensures cards, nav, and page switch cleanly)
+   ============================================ */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #030712 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] nav {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: rgba(15, 23, 42, 0.92) !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
