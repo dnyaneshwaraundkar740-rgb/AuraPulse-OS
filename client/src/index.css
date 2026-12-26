@@ -477,23 +477,51 @@ html:not([data-theme="dark"]) .bg-blue-600 {
    8. DARK MODE HARD LOCK
    (Ensures cards, nav, and page switch cleanly)
    ============================================ */
+/* ============================================
+   8. DARK MODE HARD LOCK (Full Dark Dashboard)
+   ============================================ */
+html[data-theme="dark"] {
+  --bg-page: #030712 !important;
+  --text-primary: #f8fafc !important;
+  --text-secondary: #cbd5e1 !important;
+  --text-muted: #94a3b8 !important;
+
+  --bg-card: rgba(15, 23, 42, 0.92) !important;
+  --bg-subtle: #1e293b !important;
+  --border-card: rgba(148, 163, 184, 0.2) !important;
+  --bg-input: #0f172a !important;
+  --border-input: #334155 !important;
+  --text-input: #f8fafc !important;
+}
+
 html[data-theme="dark"],
-html[data-theme="dark"] body {
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
   background-color: #030712 !important;
   color: #f8fafc !important;
+  min-height: 100vh;
 }
 
 html[data-theme="dark"] .card,
 html[data-theme="dark"] nav {
-  background-color: rgba(15, 23, 42, 0.85) !important;
-  border-color: rgba(148, 163, 184, 0.16) !important;
+  background-color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
   color: #f8fafc !important;
+}
+
+html[data-theme="dark"] nav button:not(.bg-emerald-500) {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] nav button:not(.bg-emerald-500):hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
 }
 
 html[data-theme="dark"] input,
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
-  background-color: rgba(15, 23, 42, 0.92) !important;
+  background-color: #0f172a !important;
   color: #f8fafc !important;
   border-color: #334155 !important;
 }
