@@ -2,7 +2,7 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
-import Welcome from "./views/WelcomePage1.jsx";
+import Welcome from "./views/WelcomePage.jsx";
 import Auth from "./views/Auth.jsx";
 
 function Root() {
@@ -25,6 +25,7 @@ function Root() {
         : { name: "User" };
 
     if (token) {
+      localStorage.setItem("ap_token", token);
       localStorage.setItem("token", token);
       localStorage.setItem("aurapulse_token", token);
     }
@@ -34,6 +35,7 @@ function Root() {
   };
 
   const handleLogout = () => {
+    localStorage.removeItem("ap_token");
     localStorage.removeItem("token");
     localStorage.removeItem("aurapulse_token");
     localStorage.removeItem("user");
